@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b2a">
+  <meta name="description" content="An educational CNN project that classifies microscopic cell images as parasitized or uninfected.">
+  <title>Malaria Cell Detector | CNN Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Malaria Cell Detector home">
+      <span class="brand-mark">M<span>+</span></span>
+      <span class="brand-name">CELL<span>SCAN</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#about">About project</a>
+      <a class="nav-cta" href="#detector">Try detector <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> MACHINE LEARNING · HEALTHCARE</div>
+        <h1>Looking closer.<br><span>Learning smarter.</span></h1>
+        <p class="hero-lede">An educational deep-learning project that explores how a Convolutional Neural Network can classify microscopic blood-cell images.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#detector">Explore the detector <span>→</span></a>
+          <a class="text-link" href="#how-it-works">See how it works <span>↓</span></a>
+        </div>
+        <div class="hero-facts">
+          <div><strong>CNN</strong><span>Core algorithm</span></div>
+          <i></i>
+          <div><strong>2 classes</strong><span>Image categories</span></div>
+          <i></i>
+          <div><strong>NIH</strong><span>Dataset source</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="Abstract microscopic cell illustration">
+        <div class="visual-ring ring-a"></div><div class="visual-ring ring-b"></div>
+        <div class="scan-label label-top">MICROSCOPY / IMAGE INPUT</div>
+        <div class="cell-orbit orbit-one"><span></span></div>
+        <div class="cell-orbit orbit-two"><span></span></div>
+        <div class="main-cell"><div class="cell-inner"><div class="cell-core"></div><div class="cell-speck speck-one"></div><div class="cell-speck speck-two"></div><div class="cell-speck speck-three"></div></div></div>
+        <div class="scan-cross cross-one">+</div><div class="scan-cross cross-two">+</div>
+        <div class="visual-chip chip-left"><span class="chip-icon">⌁</span><span>IMAGE ANALYSIS<small>Pattern recognition</small></span></div>
+        <div class="visual-chip chip-right"><span class="chip-status"></span><span>CNN MODEL<small>Classification pipeline</small></span></div>
+        <div class="scan-label label-bottom">CONCEPTUAL VISUAL · NOT A DIAGNOSTIC IMAGE</div>
+      </div>
+    </section>
+
+    <section class="notice-strip section-wrap">
+      <span class="notice-icon">i</span>
+      <p><strong>Academic demonstration only.</strong> This website is a student project, not a medical device. Its output must not be used to diagnose or make treatment decisions.</p>
+    </section>
+
+    <section class="detector-section section-wrap" id="detector">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / IMAGE CLASSIFICATION</div><h2>Try the <span>cell detector.</span></h2></div>
+        <p>Upload a compatible microscopic cell image to see the CNN classification result.</p>
+      </div>
+      {% if status.trained %}
+      <div class="model-status ready"><span class="status-dot"></span> CNN model loaded and ready</div>
+      {% else %}
+      <div class="model-status pending"><span class="status-dot"></span> Model not trained yet — follow the setup guide below</div>
+      {% endif %}
+      <div class="detector-card">
+        <div class="upload-panel">
+          <div class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg></div>
+          <h3>Upload a cell image</h3>
+          <p>Choose a microscopic blood-cell image from your device.</p>
+          <label class="file-picker" for="imageInput">Choose image <span>＋</span></label>
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,.jpg,.jpeg,.png" hidden>
+          <span class="file-hint">PNG or JPG · Maximum 8 MB</span>
+        </div>
+        <div class="preview-panel">
+          <div class="preview-top"><span>IMAGE PREVIEW</span><span class="preview-count" id="previewState">WAITING FOR IMAGE</span></div>
+          <div class="preview-area" id="previewArea">
+            <div class="empty-preview"><div class="empty-image-icon">▧</div><span>Your selected image will appear here</span></div>
+            <img id="imagePreview" alt="Selected microscopic cell image preview" hidden>
+          </div>
+          <div class="preview-actions">
+            <span id="fileName">No file selected</span>
+            <button class="button button-primary analyze-button" id="analyzeButton" disabled>Analyze image <span>→</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="result-panel" id="resultPanel" aria-live="polite" hidden>
+        <div class="result-mark" id="resultMark">✓</div>
+        <div class="result-content"><span class="result-kicker">CNN CLASSIFICATION RESULT</span><h3 id="resultTitle">Result</h3><p id="resultDescription"></p><div class="confidence-track"><div id="confidenceBar"></div></div><div class="confidence-label"><span>Model confidence</span><strong id="confidenceValue">—</strong></div><p class="result-notice" id="resultNotice"></p></div>
+      </div>
+      <p class="error-message" id="errorMessage" role="alert" hidden></p>
+    </section>
+
+    <section class="how-section section-wrap" id="how-it-works">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / THE PROCESS</div><h2>From pixels to <span>prediction.</span></h2></div>
+        <p>The model learns visual patterns from labeled examples, then applies those learned patterns to a new image.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card"><div class="step-number">01</div><div class="step-icon">▧</div><h3>Image input</h3><p>A microscopic cell image is uploaded and resized to the dimensions expected by the CNN.</p><span class="step-tag">128 × 128 RGB</span></article>
+        <article class="step-card"><div class="step-number">02</div><div class="step-icon">▦</div><h3>Feature learning</h3><p>Convolution and pooling layers learn image features such as shapes, textures, and patterns.</p><span class="step-tag">CNN layers</span></article>
+        <article class="step-card"><div class="step-number">03</div><div class="step-icon">◎</div><h3>Classification</h3><p>The final layer estimates probabilities for the two dataset classes.</p><span class="step-tag">Softmax output</span></article>
+        <article class="step-card"><div class="step-number">04</div><div class="step-icon">↗</div><h3>Result display</h3><p>The website displays the predicted class and the model's score for that class.</p><span class="step-tag">Prediction</span></article>
+      </div>
+    </section>
+
+    <section class="about-section section-wrap" id="about">
+      <div class="about-main"><div class="eyebrow">03 / PROJECT OVERVIEW</div><h2>Built to explore<br><span>AI in microscopy.</span></h2><p class="about-copy">Malaria Cell Detector is a college-level machine-learning project. It uses a Convolutional Neural Network (CNN) trained on the NIH Malaria Cell Images dataset to distinguish between images labeled as parasitized and uninfected.</p><div class="dataset-note"><span class="dataset-icon">⌘</span><div><strong>NIH Malaria Cell Images Dataset</strong><p>Training examples are organized into two labeled image folders: Parasitized and Uninfected.</p></div></div></div>
+      <div class="spec-card"><div class="spec-heading">PROJECT SPECIFICATIONS <span>● LIVE BUILD</span></div><div class="spec-row"><span>Project title</span><strong>Malaria Cell Detector</strong></div><div class="spec-row"><span>Algorithm</span><strong>Convolutional Neural Network</strong></div><div class="spec-row"><span>Dataset</span><strong>NIH Malaria Cell Images</strong></div><div class="spec-row"><span>Backend</span><strong>Python · Flask</strong></div><div class="spec-row"><span>Deep learning</span><strong>TensorFlow / Keras</strong></div><div class="spec-row"><span>Output classes</span><strong>Parasitized / Uninfected</strong></div></div>
+    </section>
+
+    <section class="setup-section section-wrap" id="setup">
+      <div class="eyebrow">04 / RUN THE PROJECT</div><h2>Set it up <span>locally.</span></h2>
+      <p class="setup-intro">The website interface is ready. To enable real predictions, train the CNN with the NIH dataset and place the resulting model in the models folder.</p>
+      <div class="setup-grid">
+        <div class="setup-step"><span>STEP 01</span><h3>Install dependencies</h3><code>pip install -r requirements.txt</code></div>
+        <div class="setup-step"><span>STEP 02</span><h3>Add the dataset</h3><code>dataset/cell_images/<br>├── Parasitized/<br>└── Uninfected/</code></div>
+        <div class="setup-step"><span>STEP 03</span><h3>Train the CNN</h3><code>python train.py --epochs 12</code></div>
+        <div class="setup-step"><span>STEP 04</span><h3>Start the website</h3><code>python app.py</code><small>Open http://127.0.0.1:5000</small></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">M<span>+</span></span><span class="brand-name">CELL<span>SCAN</span></span></a><p>Malaria Cell Detector · Student machine-learning project</p><span class="footer-note">NOT FOR CLINICAL USE</span></footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
